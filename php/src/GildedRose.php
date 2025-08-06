@@ -14,54 +14,33 @@ final class GildedRose
     ) {
     }
 
+    /**
+     * Returns an ItemUpdater instance based on the item's name.
+     * 
+     * @param Item $item
+     * 
+     * @return ItemUpdater
+     */
+    private static function getUpdaterFor(Item $item): ItemUpdater
+    {
+        return match(true) {
+            $item->name === 'Aged Brie' => new AgedBrieUpdater(),
+            $item->name === 'Sulfuras, Hand of Ragnaros' => new SulfurasUpdater(),
+            $item->name === 'Backstage passes to a TAFKAL80ETC concert' => new BackstagePassesUpdater(),
+            str_starts_with($item->name, 'Conjured') => new ConjuredItemUpdater(),
+            default => new NormalItemUpdater(),
+        };
+    }
+
+    /**
+     * Updates the quality of all items
+     * 
+     * @return void
+     */
     public function updateQuality(): void
     {
-        foreach ($this->items as $item) {
-            if ($item->name != 'Aged Brie' and $item->name != 'Backstage passes to a TAFKAL80ETC concert') {
-                if ($item->quality > 0) {
-                    if ($item->name != 'Sulfuras, Hand of Ragnaros') {
-                        $item->quality = $item->quality - 1;
-                    }
-                }
-            } else {
-                if ($item->quality < 50) {
-                    $item->quality = $item->quality + 1;
-                    if ($item->name == 'Backstage passes to a TAFKAL80ETC concert') {
-                        if ($item->sellIn < 11) {
-                            if ($item->quality < 50) {
-                                $item->quality = $item->quality + 1;
-                            }
-                        }
-                        if ($item->sellIn < 6) {
-                            if ($item->quality < 50) {
-                                $item->quality = $item->quality + 1;
-                            }
-                        }
-                    }
-                }
-            }
-
-            if ($item->name != 'Sulfuras, Hand of Ragnaros') {
-                $item->sellIn = $item->sellIn - 1;
-            }
-
-            if ($item->sellIn < 0) {
-                if ($item->name != 'Aged Brie') {
-                    if ($item->name != 'Backstage passes to a TAFKAL80ETC concert') {
-                        if ($item->quality > 0) {
-                            if ($item->name != 'Sulfuras, Hand of Ragnaros') {
-                                $item->quality = $item->quality - 1;
-                            }
-                        }
-                    } else {
-                        $item->quality = $item->quality - $item->quality;
-                    }
-                } else {
-                    if ($item->quality < 50) {
-                        $item->quality = $item->quality + 1;
-                    }
-                }
-            }
+        foreach($this->items as $item) {
+            self::getUpdaterFor($item)->update($item);
         }
-    }
+    }    
 }
